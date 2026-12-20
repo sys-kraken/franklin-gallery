@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Franklin gallery</title>
+<meta name="claude:search" content="A website for Franklin, a fictional art gallery with six open painting studios, styled like a minimal Swiss design-studio portfolio: white page, tight uppercase Geist headings, an auto-scrolling painting carousel, black pill buttons and hairline rules. Visitors scroll a full-width strip of colourful public-domain paintings by Franz Marc, Kandinsky, Gauguin, Van Gogh, Toulouse-Lautrec, Signac, Redon and Monet, open any painting in a lightbox, explore colour palettes, and read programs, process, membership in US dollars, FAQ, journal and opening hours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b0b0b);--card:light-dark(#f5f5f5,#171717);
+--ink:light-dark(#0a0a0a,#f2f2f2);--mut:light-dark(#4f4f4f,#a6a6a6);--faint:light-dark(#9a9a9a,#6b6b6b);
+--line:light-dark(#e6e6e6,#262626);
+--btn:light-dark(#0a0a0a,#f2f2f2);--on:light-dark(#ffffff,#0a0a0a);
+--ease:cubic-bezier(.2,.7,.2,1);--r:8px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Geist,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.03em;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+.wrap{max-width:1176px;margin:0 auto;padding-inline:max(24px,env(safe-area-inset-left,0px))}
+.up{text-transform:uppercase;font-weight:500;font-size:14px;letter-spacing:-.03em}
+.mut{color:var(--mut)}
+.sec{padding-block:clamp(72px,10vw,140px);border-top:1px solid var(--line)}
+.sec.first{border-top:0}
+.big{font-size:clamp(44px,6.6vw,78px);font-weight:500;line-height:.95;letter-spacing:-.065em;text-transform:uppercase;display:flex;align-items:flex-start;gap:6px}
+.big sup{font-size:13px;letter-spacing:0;font-weight:500;line-height:1;margin-top:.3em}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px 40px;margin-bottom:clamp(40px,5vw,72px)}
+.head p{max-width:24ch;font-size:15px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 18px;border-radius:999px;background:var(--btn);color:var(--on);border:0;cursor:pointer;text-transform:uppercase;font-weight:500;font-size:13px;letter-spacing:-.02em;transition:opacity .2s var(--ease),transform .1s var(--ease)}
+.pill:hover{opacity:.82}
+.pill:active{transform:scale(.97)}
+.lnk{display:inline-flex;align-items:center;gap:6px;min-height:40px;text-transform:uppercase;font-weight:500;font-size:13px;letter-spacing:-.02em;background:none;border:0;padding:0;cursor:pointer}
+.lnk svg,.pill svg{transition:transform .2s var(--ease)}
+.lnk:hover svg,.pill:hover svg{transform:translate(2px,-2px)}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+.foot-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin-top:40px;padding-top:28px;border-top:1px solid var(--line)}
+.foot-row p{max-width:30ch;font-size:14px}
+
+/* nav */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px)}
+nav{display:flex;align-items:center;justify-content:space-between;height:56px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;letter-spacing:-.04em;text-transform:uppercase}
+.logo i{display:grid;grid-template-columns:repeat(3,5px);gap:1px}
+.logo i b{width:5px;height:5px;background:var(--ink)}
+.logo i b:nth-child(2n){background:transparent;box-shadow:inset 0 0 0 1px var(--ink)}
+.links{display:flex;gap:18px}
+.links a{font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:-.02em;padding-block:12px;transition:opacity .2s var(--ease)}
+.links a:hover{opacity:.55}
+@media(max-width:560px){.links a:nth-child(-n+2){display:none}}
+
+/* hero */
+.hero{padding-block:clamp(40px,6vw,72px) clamp(32px,4vw,56px)}
+.hero h1{font-size:clamp(64px,13vw,150px);font-weight:500;line-height:.86;letter-spacing:-.075em;text-transform:uppercase;margin-left:-.04em}
+.hero-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:32px 64px;align-items:end;margin-top:clamp(28px,4vw,48px)}
+.hero-row p{max-width:30ch;font-size:15px;margin-bottom:20px}
+.info{display:grid}
+.info div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px;font-weight:500;text-transform:uppercase}
+.info span:first-child{color:var(--mut)}
+@media(max-width:700px){.hero-row{grid-template-columns:minmax(0,1fr)}}
+
+/* full-bleed strip */
+.strip-wrap{position:relative}
+.strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-inline:0}
+.strip::-webkit-scrollbar{display:none}
+.strip button{flex:0 0 clamp(240px,26vw,380px);aspect-ratio:3/4;scroll-snap-align:start;border:0;padding:0;border-radius:var(--r);overflow:hidden;cursor:zoom-in;background:var(--card)}
+.strip img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.strip button:hover img{transform:scale(1.04)}
+.arrows{position:absolute;left:16px;right:16px;top:50%;display:flex;justify-content:space-between;pointer-events:none;transform:translateY(-50%)}
+.arrows button{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:0;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(8px);cursor:pointer;display:grid;place-items:center}
+
+/* three-column intro blocks */
+.tri{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,6fr) minmax(0,1fr);gap:24px 40px;align-items:start}
+.tri .lead{font-size:clamp(21px,2.2vw,26px);line-height:1.25;letter-spacing:-.035em;margin-bottom:28px}
+.tri .lead span{transition:color .3s linear}
+.tri .num{text-align:right;font-size:12px;font-weight:500}
+.tri .label{font-size:12px;font-weight:500;text-transform:uppercase}
+@media(max-width:760px){.tri{grid-template-columns:minmax(0,1fr) auto}.tri>div:nth-child(2){grid-column:1/-1;grid-row:2}}
+
+/* artists tiles */
+.artists{margin-top:clamp(56px,7vw,96px)}
+.stars{font-size:13px;letter-spacing:2px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:20px}
+.tile{aspect-ratio:2/1;background:var(--card);border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;text-align:center;padding:8px 12px}
+.tile b{font-size:clamp(14px,1.55vw,19px);font-weight:500;letter-spacing:-.04em;white-space:nowrap}
+.tile small{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;letter-spacing:0}
+.tile img{width:100%;height:100%;object-fit:cover}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* the wall: project cards */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 8px}
+.card{display:grid;gap:10px;text-align:left;background:none;border:0;padding:0;cursor:zoom-in}
+.card .ph{position:relative;aspect-ratio:4/3;border-radius:var(--r);overflow:hidden;background:var(--card)}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.card:hover .ph img{transform:scale(1.03)}
+.tag{position:absolute;right:12px;bottom:12px;padding:5px 10px;border-radius:999px;background:rgba(10,10,10,.55);backdrop-filter:blur(8px);color:#fff;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:-.01em}
+.card .when{font-size:13px;color:var(--mut);margin-top:6px}
+.card h3{font-size:clamp(17px,1.7vw,21px);font-weight:500;text-transform:uppercase;letter-spacing:-.04em;line-height:1.15;padding-bottom:16px;border-bottom:1px solid var(--line)}
+@media(max-width:640px){.cards{grid-template-columns:minmax(0,1fr)}}
+
+/* programs accordion */
+.banner{aspect-ratio:16/5;border-radius:var(--r);overflow:hidden;margin-bottom:8px}
+.banner img{width:100%;height:100%;object-fit:cover}
+.acc details{border-bottom:1px solid var(--line)}
+.acc summary{list-style:none;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr) 24px;gap:16px;align-items:center;padding:20px 0;cursor:pointer}
+.acc summary::-webkit-details-marker{display:none}
+.acc .n{font-size:12px;font-weight:500}
+.acc .t{font-size:clamp(20px,2.4vw,30px);font-weight:500;text-transform:uppercase;letter-spacing:-.045em}
+.acc .pm{transition:transform .25s var(--ease)}
+.acc details[open] .pm{transform:rotate(45deg)}
+.acc .body{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr) 24px;gap:16px;padding-bottom:28px}
+.acc .body>div{grid-column:2;display:grid;gap:14px;max-width:56ch}
+.chipset{display:flex;flex-wrap:wrap;gap:6px}
+.chipset span{font-size:12px;font-weight:500;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:var(--card)}
+@media(max-width:640px){.acc summary,.acc .body{grid-template-columns:40px minmax(0,1fr) 24px}}
+
+/* process */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-left:1px solid var(--line)}
+.flow>div{padding:0 20px 0;display:grid;gap:10px;align-content:start;border-right:1px solid var(--line);min-height:260px}
+.flow>div:nth-child(2){padding-top:60px}.flow>div:nth-child(3){padding-top:120px}.flow>div:nth-child(4){padding-top:180px}
+.flow h3{font-size:20px;font-weight:500;text-transform:uppercase;letter-spacing:-.04em}
+.flow p{font-size:14px;color:var(--mut)}
+.prog{margin-top:12px;font-size:12px;font-weight:500}
+.prog i{display:block;height:4px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}
+.prog i b{display:block;height:100%;background:var(--ink)}
+@media(max-width:760px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.flow>div{padding-top:0!important;min-height:0;padding-bottom:28px}}
+
+/* colour study */
+.study{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(24px,4vw,56px);align-items:start}
+.study figure{margin:0;background:var(--card);border-radius:var(--r);padding:clamp(20px,3vw,40px);display:grid;gap:12px}
+.study figure img{width:100%;max-height:480px;object-fit:contain}
+.study figcaption{font-size:12px;font-weight:500;text-transform:uppercase;color:var(--mut)}
+.bars{display:grid;gap:6px}
+.bar{display:flex;align-items:end;justify-content:space-between;min-height:60px;padding:10px 14px;border-radius:var(--r);border:0;cursor:pointer;font-size:12px;font-weight:500;text-transform:uppercase;font-variant-numeric:tabular-nums;transition:transform .15s var(--ease)}
+.bar:hover{transform:translateX(4px)}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
+.thumbs button{width:48px;height:48px;padding:0;border-radius:6px;overflow:hidden;border:2px solid transparent;cursor:pointer;background:var(--card)}
+.thumbs button[aria-pressed=true]{border-color:var(--ink)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+#copied{font-size:13px;color:var(--mut);min-height:20px;margin-top:10px}
+@media(max-width:760px){.study{grid-template-columns:minmax(0,1fr)}}
+
+/* about photo + stats */
+.photo{position:relative;aspect-ratio:16/8;border-radius:var(--r);overflow:hidden;margin-top:40px}
+.photo img{width:100%;height:100%;object-fit:cover}
+.photo span{position:absolute;color:#fff;font-size:12px;font-weight:500;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.stats{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:24px 56px;align-items:center;margin-top:28px}
+.stats strong{display:block;font-size:clamp(40px,5vw,56px);font-weight:500;letter-spacing:-.06em;line-height:1}
+.stats small{font-size:11px;font-weight:500;text-transform:uppercase;color:var(--mut)}
+.stats p{font-size:14px;max-width:26ch;justify-self:end;border-left:1px solid var(--line);padding-left:24px}
+@media(max-width:640px){.stats{grid-template-columns:auto auto}.stats p{grid-column:1/-1;justify-self:start;border:0;padding:0}}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.plan{background:var(--card);border-radius:var(--r);padding:clamp(24px,3vw,36px);display:grid;gap:22px;align-content:start}
+.plan .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.plan .top span{font-size:11px;font-weight:500;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:var(--bg)}
+.plan h3{font-size:22px;font-weight:500;text-transform:uppercase;letter-spacing:-.04em}
+.amt{font-size:clamp(48px,6vw,64px);font-weight:500;letter-spacing:-.06em;line-height:1;font-variant-numeric:tabular-nums}
+.amt small{font-size:14px;letter-spacing:-.02em;color:var(--mut);font-weight:400}
+.plan ul{list-style:none;padding:20px 0 0;margin:0;display:grid;gap:10px;border-top:1px solid var(--line)}
+.plan li{display:flex;gap:10px;font-size:14px}
+.plan li svg{flex:none;margin-top:3px}
+.plan .pill{width:100%;min-height:44px}
+@media(max-width:700px){.plans{grid-template-columns:minmax(0,1fr)}}
+
+/* faq */
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 56px}
+.faq h2{font-size:clamp(32px,3.6vw,44px);font-weight:500;letter-spacing:-.06em;text-transform:uppercase;line-height:1}
+.faq aside{display:grid;gap:14px;align-content:start}
+.faq aside h3{font-size:14px;font-weight:500;text-transform:uppercase;margin-top:40px}
+.faq aside p{font-size:14px;max-width:30ch}
+.qs details{border-bottom:1px solid var(--line)}
+.qs summary{list-style:none;display:flex;justify-content:space-between;gap:16px;padding:20px 0;cursor:pointer;font-size:clamp(17px,1.6vw,20px);letter-spacing:-.035em}
+.qs summary::-webkit-details-marker{display:none}
+.qs summary svg{flex:none;transition:transform .25s var(--ease)}
+.qs details[open] summary svg{transform:rotate(45deg)}
+.qs details p{padding-bottom:20px;font-size:14px;color:var(--mut);max-width:58ch}
+@media(max-width:760px){.faq{grid-template-columns:minmax(0,1fr)}}
+
+/* journal */
+.posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 8px}
+.post{display:grid;gap:10px}
+.post .ph{aspect-ratio:4/3;border-radius:var(--r);overflow:hidden}
+.post .ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.post:hover .ph img{transform:scale(1.03)}
+.post small{font-size:12px;color:var(--mut);margin-top:6px}
+.post h3{font-size:19px;font-weight:500;letter-spacing:-.04em;line-height:1.2}
+@media(max-width:760px){.posts{grid-template-columns:minmax(0,1fr)}}
+
+/* cta + hours */
+.cta{text-align:center;display:grid;justify-items:center;gap:18px}
+.cta h2{font-size:clamp(40px,5.4vw,64px);font-weight:500;letter-spacing:-.065em;text-transform:uppercase;line-height:.95;max-width:12ch}
+.cta p{max-width:34ch;font-size:15px}
+.hours{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:clamp(48px,6vw,72px);width:100%}
+.hours div{background:var(--card);border-radius:var(--r);padding:14px 10px;display:grid;gap:4px;text-align:left}
+.hours b{font-size:12px;font-weight:500;text-transform:uppercase}
+.hours span{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.hours .today{background:var(--btn);color:var(--on)}
+.hours .today span{color:color-mix(in srgb,var(--on) 70%,transparent)}
+@media(max-width:760px){.hours{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:420px){.hours{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* footer */
+.word{font-size:clamp(64px,19.5vw,236px);font-weight:600;letter-spacing:-.07em;line-height:.8;text-transform:uppercase;text-align:center;white-space:nowrap;margin:clamp(40px,6vw,80px) 0 clamp(40px,5vw,64px)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 56px}
+.sub h3{font-size:clamp(19px,1.8vw,22px);font-weight:400;letter-spacing:-.035em;line-height:1.3;max-width:24ch}
+.sub form{margin-top:24px;max-width:320px}
+.sub input{width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 0;font-size:16px;outline:none}
+.sub input:focus{border-color:var(--ink)}
+#subMsg{font-size:13px;color:var(--mut);margin-top:8px;min-height:20px}
+.recent a,.recent button{display:flex;align-items:center;gap:16px;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer;text-align:left}
+.recent img{width:44px;height:44px;border-radius:6px;object-fit:cover}
+.recent .nm{flex:1;font-size:14px}
+.recent .go{font-size:11px;font-weight:500;text-transform:uppercase;display:flex;gap:6px;align-items:center}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 56px;margin-top:56px;font-size:13px}
+.fl .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 24px}
+.fl .cols a{font-size:11px;font-weight:500;text-transform:uppercase;padding:4px 0}
+.fl .cols a:hover{opacity:.55}
+.copy{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:48px;padding-block:24px 32px;border-top:1px solid var(--line);font-size:11px;font-weight:500;text-transform:uppercase;color:var(--mut)}
+@media(max-width:760px){.fgrid,.fl{grid-template-columns:minmax(0,1fr)}}
+
+/* lightbox */
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(1100px,calc(100vw - 32px));max-height:calc(100vh - 32px);border-radius:12px}
+dialog::backdrop{background:rgba(10,10,10,.6);backdrop-filter:blur(6px)}
+.lb{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1.3fr)}
+.lb-img{background:var(--card);display:flex;align-items:center;justify-content:center;padding:28px;min-height:300px}
+.lb-img img{max-height:calc(100vh - 100px);width:auto;max-width:100%;object-fit:contain}
+.lb-txt{padding:28px;display:grid;gap:14px;align-content:start}
+.lb-txt h3{font-size:24px;font-weight:500;text-transform:uppercase;letter-spacing:-.045em;line-height:1.05;padding-right:40px}
+.lb-txt p{color:var(--mut);font-size:14px}
+.sw{display:flex;height:28px;border-radius:6px;overflow:hidden}
+.sw i{flex:1}
+.lb-nav{display:flex;gap:16px;margin-top:8px}
+#lbClose{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);cursor:pointer;display:grid;place-items:center}
+@media(max-width:760px){.lb{grid-template-columns:minmax(0,1fr)}.lb-img img{max-height:55vh}}
+
+/* ---------- motion ---------- */
+:root{interpolate-size:allow-keywords;--out:cubic-bezier(.16,1,.3,1)}
+/* accordions open smoothly */
+details::details-content{block-size:0;overflow:hidden;transition:block-size .5s var(--out),content-visibility .5s allow-discrete}
+details[open]::details-content{block-size:auto}
+/* pills: dark fill sweeps in on hover */
+.pill{position:relative;overflow:hidden;isolation:isolate}
+.pill::after{content:"";position:absolute;inset:0;background:var(--mut);transform:translateY(101%);border-radius:inherit;transition:transform .45s var(--out);z-index:-1}
+.pill:hover{opacity:1}
+.pill:hover::after{transform:none}
+/* lightbox */
+dialog[open]{animation:lbIn .55s var(--out)}
+dialog[open]::backdrop{animation:fade .4s ease}
+@keyframes lbIn{from{opacity:0;transform:translateY(24px) scale(.97)}}
+@keyframes fade{from{opacity:0}}
+#lbImg{transition:opacity .25s ease}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="ne" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="ar" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="pl" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+</svg>
+
+<header>
+ <nav class="wrap" aria-label="Main">
+  <a class="logo" href="#top" id="top"><i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>Franklin</a>
+  <div class="links"><a href="#wall">The wall</a><a href="#programs">Programs</a><a href="#journal">Journal</a><a href="#visit">Visit ↗</a></div>
+ </nav>
+</header>
+
+<main>
+<section class="wrap hero">
+ <h1>Franklin</h1>
+ <div class="hero-row">
+  <div>
+   <p class="mut">A gallery and six open studios where painting is taught, made and hung, floor to ceiling.</p>
+   <div class="acts"><a class="pill" href="#visit">Plan a visit</a><a class="lnk" href="#wall">Walk the wall <svg width="14" height="14"><use href="#ne"/></svg></a></div>
+  </div>
+  <div class="info">
+   <div><span>Open</span><span>Wed–Sun</span></div>
+   <div><span>Entry</span><span>Free</span></div>
+   <div><span>Studios</span><span>6</span></div>
+  </div>
+ </div>
+</section>
+
+<div class="strip-wrap">
+ <div class="strip" id="strip" aria-label="Paintings on the wall"></div>
+ <div class="arrows"><button id="sPrev" aria-label="Previous paintings"><svg width="18" height="18" style="transform:scaleX(-1)"><use href="#ar"/></svg></button><button id="sNext" aria-label="Next paintings"><svg width="18" height="18"><use href="#ar"/></svg></button></div>
+</div>
+
+<section class="wrap sec first">
+ <div class="tri">
+  <span class="label">Who we are</span>
+  <div>
+   <p class="lead" id="reveal">We hang great paintings salon-style, then hand you a brush next door. The artists who paint here also hang the wall, staff the desk and teach the classes. We are a gallery that never stops working.</p>
+   <div class="acts"><a class="pill" href="#wall">See the wall</a><a class="lnk" href="#programs">Our programs <svg width="14" height="14"><use href="#ne"/></svg></a></div>
+  </div>
+  <span class="num">01</span>
+ </div>
+ <div class="artists">
+  <div class="tri"><span></span><div><div class="stars" aria-hidden="true">★★★★★</div><p class="mut" style="font-size:13px;margin-top:6px">Some of the painters our classes study</p>
+   <div class="tiles" id="tiles"></div></div><span></span></div>
+ </div>
+</section>
+
+<section class="wrap sec" id="wall">
+ <div class="head"><h2 class="big">The wall<sup>(10)</sup></h2><p class="mut">Public-domain masterpieces our classes copy, argue about and borrow colours from.</p></div>
+ <div class="cards" id="cards"></div>
+ <div class="foot-row"><p class="mut">Click any painting to look closer. Images from the Art Institute of Chicago, public domain (CC0).</p><a class="pill" href="#colour">Colour study <svg width="14" height="14"><use href="#ne"/></svg></a></div>
+</section>
+
+<section class="wrap sec" id="programs">
+ <div class="head"><h2 class="big">Programs<sup>(5)</sup></h2><p class="mut">Shows, residencies, classes and help for first-time collectors.</p></div>
+ <div class="banner"><img src="img/mahana.jpg" alt="Detail of Paul Gauguin’s Mahana no atua (Day of the God)"></div>
+ <div class="acc" id="acc"></div>
+ <div class="foot-row"><p class="mut">Want a class we don’t run yet? Tell us and an artist will build one.</p><a class="pill" href="mailto:hello@franklin.example">Write to us <svg width="14" height="14"><use href="#ne"/></svg></a></div>
+</section>
+
+<section class="wrap sec">
+ <div class="head"><h2 class="big">Process</h2><p class="mut">How a show comes together, in about nine weeks.</p></div>
+ <div class="flow" id="flow"></div>
+</section>
+
+<section class="wrap sec" id="colour">
+ <div class="head"><h2 class="big">Colour study</h2><p class="mut">Every class starts here: mix a painting’s strongest colours before you touch a canvas.</p></div>
+ <div class="study">
+  <figure><img id="stImg" src="img/bewitched-mill.jpg" alt=""><figcaption id="stCap"></figcaption></figure>
+  <div>
+   <div class="bars" id="bars"></div>
+   <p id="copied" aria-live="polite">Click a swatch to copy its hex code</p>
+   <div class="thumbs" id="thumbs" role="group" aria-label="Choose a painting"></div>
+  </div>
+ </div>
+</section>
+
+<section class="wrap sec">
+ <div class="tri">
+  <span class="label">More about us</span>
+  <div>
+   <p class="lead">We took over an old ceramics works in 2019 and split it in two: one half gallery, one half studios. No velvet ropes, no hushed rooms, just paintings and the people who make them.</p>
+   <div class="acts"><a class="pill" href="#visit">Visit the studios</a><a class="lnk" href="#journal">Read the journal <svg width="14" height="14"><use href="#ne"/></svg></a></div>
+  </div>
+  <span class="num">02</span>
+ </div>
+ <div class="tri"><span></span><div>
+  <div class="photo"><img src="img/moulin-rouge.jpg" alt="Henri de Toulouse-Lautrec, At the Moulin Rouge, 1892–95"><span style="top:16px;right:18px">1892–95</span><span style="bottom:16px;left:18px">At the Moulin Rouge<br>by Henri de Toulouse-Lautrec</span></div>
+  <div class="stats"><div><strong>6</strong><small>Resident studios</small></div><div><strong>4</strong><small>Shows a year</small></div><p class="mut">Small on purpose, so every visitor can meet a painter.</p></div>
+ </div><span></span></div>
+</section>
+
+<section class="wrap sec" id="membership">
+ <div class="head"><h2 class="big">Membership</h2><p class="mut">Entry is always free. Membership pays for the studios.</p></div>
+ <div class="plans" id="plans"></div>
+</section>
+
+<section class="wrap sec">
+ <div class="faq">
+  <aside>
+   <span class="label up" style="font-size:12px">FAQ</span>
+   <h2>Any questions?</h2>
+   <h3>Not finding answers?</h3>
+   <p class="mut">Write to the front desk any time. An artist will answer, usually the same day.</p>
+   <a class="pill" href="mailto:hello@franklin.example" style="justify-self:start">Contact us <svg width="14" height="14"><use href="#ne"/></svg></a>
+  </aside>
+  <div class="qs" id="faq"></div>
+ </div>
+</section>
+
+<section class="wrap sec" id="journal">
+ <div class="head"><h2 class="big">Journal</h2><a class="lnk" href="#journal">All articles <svg width="14" height="14"><use href="#ne"/></svg></a></div>
+ <div class="posts" id="posts"></div>
+</section>
+
+<section class="wrap sec" id="visit">
+ <div class="cta">
+  <span class="up" style="font-size:12px">Free Saturday studio tours at 2 pm</span>
+  <h2>Come see the wall</h2>
+  <p class="mut">1412 Kiln Street, Riverside. Step-free entrance from the yard. Groups of eight or more, write ahead.</p>
+  <a class="pill" href="mailto:tours@franklin.example">Book a group tour <svg width="14" height="14"><use href="#ne"/></svg></a>
+  <div class="hours" id="hours" aria-label="Opening hours"></div>
+ </div>
+</section>
+</main>
+
+<footer class="wrap">
+ <div class="word" aria-hidden="true">Franklin</div>
+ <div class="fgrid">
+  <div class="sub">
+   <h3>Get the journal and new show dates, once a month.</h3>
+   <form id="subForm"><label for="email" class="up" style="font-size:11px;color:var(--mut)">Email address</label><input id="email" type="email" required placeholder="you@example.com" autocomplete="email"><button class="lnk" type="submit" style="margin-top:8px">Submit <svg width="14" height="14"><use href="#ne"/></svg></button><p id="subMsg" aria-live="polite"></p></form>
+  </div>
+  <div class="recent" id="recent"></div>
+ </div>
+ <div class="fl">
+  <p class="mut">1412 Kiln Street,<br>Riverside</p>
+  <div class="cols"><a href="#wall">The wall</a><a href="#programs">Programs</a><a href="#visit">Visit</a><a href="#journal">Journal</a><a href="#colour">Colour</a><a href="#membership">Membership</a><a href="#top">Back to top</a><a href="#top">Privacy</a><a href="#top">Terms</a></div>
+ </div>
+ <div class="copy"><span>© 2026 Franklin · sample site</span><span>Paintings: Art Institute of Chicago, CC0</span></div>
+</footer>
+
+<dialog id="lb" aria-label="Painting detail">
+ <button id="lbClose" aria-label="Close"><svg width="18" height="18" style="transform:rotate(45deg)"><use href="#pl"/></svg></button>
+ <div class="lb">
+  <div class="lb-img"><img id="lbImg" src="img/bedroom.jpg" alt=""></div>
+  <div class="lb-txt">
+   <span class="up" style="font-size:11px;color:var(--mut)" id="lbTag"></span>
+   <h3 id="lbT"></h3>
+   <p id="lbM"></p>
+   <div class="sw" id="lbC"></div>
+   <p id="lbHex" style="font-size:12px;font-variant-numeric:tabular-nums"></p>
+   <div class="lb-nav"><button class="lnk" id="lbPrev">← Previous</button><button class="lnk" id="lbNext">Next →</button></div>
+  </div>
+ </div>
+</dialog>
+
+<script>
+{
+const works=[
+ {t:'The Bewitched Mill',a:'Franz Marc',d:'1913',m:'Oil on canvas',c:'Expressionism',i:'bewitched-mill',pal:['#272e2e','#185962','#9f5f58','#6694a3','#d3d7d7']},
+ {t:'Houses at Murnau',a:'Vasily Kandinsky',d:'1909',m:'Oil on cardboard',c:'Expressionism',i:'murnau',pal:['#2a3035','#5b5b2e','#2b5798','#a5692b','#cb9d1f']},
+ {t:'Mahana no atua (Day of the God)',a:'Paul Gauguin',d:'1894',m:'Oil on linen canvas',c:'Post-Impressionism',i:'mahana',pal:['#294d5f','#5d5f35','#ab8a32','#976962','#a19c97']},
+ {t:'Madame Roulin Rocking the Cradle (La berceuse)',a:'Vincent van Gogh',d:'1889',m:'Oil on canvas',c:'Post-Impressionism',i:'berceuse',pal:['#23342a','#6b2e26','#36684b','#926e2b','#9a8a61']},
+ {t:'Painting with Green Center',a:'Vasily Kandinsky',d:'1913',m:'Oil on canvas',c:'Abstraction',i:'green-center',pal:['#153562','#6c2a20','#976324','#646a58','#a19667']},
+ {t:'At the Moulin Rouge',a:'Henri de Toulouse-Lautrec',d:'1892–95',m:'Oil on canvas',c:'Post-Impressionism',i:'moulin-rouge',pal:['#2b2216','#643905','#5e5f4b','#9c9270']},
+ {t:'Les Andelys, Côte d’Aval',a:'Paul Signac',d:'1886',m:'Oil on canvas',c:'Neo-Impressionism',i:'andelys',pal:['#2c2f1f','#615c2f','#a19066','#9ea7a4','#e3d1ab']},
+ {t:'Still Life with Flowers',a:'Odilon Redon',d:'1905',m:'Oil on canvas',c:'Symbolism',i:'redon-flowers',pal:['#2f2d28','#6a5435','#958b6d','#cbb194','#dbdacb']},
+ {t:'Bordighera',a:'Claude Monet',d:'1884',m:'Oil on canvas',c:'Impressionism',i:'bordighera',pal:['#282c24','#5c612a','#354e5f','#58718a','#958a6a']},
+ {t:'The Bedroom',a:'Vincent van Gogh',d:'1889',m:'Oil on canvas',c:'Post-Impressionism',i:'bedroom',pal:['#34574a','#a07215','#938d70','#738ea3','#c6c691']}
+];
+const $=id=>document.getElementById(id);
+const ne='<svg width="14" height="14"><use href="#ne"/></svg>';
+const sw=p=>p.map(c=>`<i style="background:${c}"></i>`).join('');
+
+/* lightbox */
+const lb=$('lb');let ln=0;
+const showLb=()=>{const w=works[ln];$('lbImg').src=`img/${w.i}.jpg`;$('lbImg').alt=`${w.t} by ${w.a}`;$('lbTag').textContent=`${w.c} · ${ln+1}/${works.length}`;$('lbT').textContent=w.t;$('lbM').textContent=`${w.a} · ${w.d} · ${w.m}`;$('lbC').innerHTML=sw(w.pal);$('lbHex').textContent=w.pal.map(c=>c.toUpperCase()).join('   ')};
+const openLb=n=>{ln=n;showLb();if(!lb.open){try{lb.showModal()}catch(e){lb.setAttribute('open','')}}};
+const step=d=>{ln=(ln+d+works.length)%works.length;showLb()};
+$('lbPrev').addEventListener('click',()=>step(-1));
+$('lbNext').addEventListener('click',()=>step(1));
+$('lbClose').addEventListener('click',()=>lb.close());
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+lb.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b&&!b.closest('#thumbs'))openLb(+b.dataset.n)});
+
+/* strip */
+const order=works.map((w,n)=>n);
+const strip=$('strip');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const card=(n,dup)=>`<button data-n="${n}" ${dup?'aria-hidden="true" tabindex="-1"':`aria-label="Open ${works[n].t}"`}><img src="img/${works[n].i}.jpg" alt="${dup?'':`${works[n].t} by ${works[n].a}`}"></button>`;
+/* two copies so the strip can drift forever */
+strip.innerHTML=order.map(n=>card(n)).join('')+(still?'':order.map(n=>card(n,1)).join(''));
+let pos=0,hold=0,last=0;
+const half=()=>strip.scrollWidth/2;
+const slide=d=>{hold=performance.now()+4000;const w=strip.querySelector('button').offsetWidth+8;if(!still&&d<0&&strip.scrollLeft<w)strip.scrollLeft+=half();strip.scrollBy({left:d*w,behavior:'smooth'})};
+$('sPrev').addEventListener('click',()=>slide(-1));
+$('sNext').addEventListener('click',()=>slide(1));
+strip.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')slide(-1);if(e.key==='ArrowRight')slide(1)});
+if(!still){
+ let over=false;
+ strip.addEventListener('pointerenter',()=>over=true);
+ strip.addEventListener('pointerleave',()=>{over=false;hold=performance.now()+600});
+ strip.addEventListener('touchstart',()=>hold=performance.now()+4000,{passive:true});
+ strip.addEventListener('focusin',()=>hold=performance.now()+6000);
+ const drift=t=>{const dt=Math.min(50,t-(last||t));last=t;
+  if(Math.abs(strip.scrollLeft-pos)>2)pos=strip.scrollLeft;
+  if(!over&&t>hold&&!document.hidden){pos+=dt*.035;if(pos>=half())pos-=half();strip.scrollLeft=pos}
+  requestAnimationFrame(drift)};
+ requestAnimationFrame(drift);
+}
+
+
+/* artist tiles: names with two painting tiles mixed in */
+const tiles=[['Franz Marc','1880–1916'],['Vasily Kandinsky','1866–1944'],[null,'green-center','Kandinsky, Painting with Green Center'],['Paul Gauguin','1848–1903'],[null,'berceuse','Van Gogh, La berceuse'],['Vincent van Gogh','1853–1890'],['Toulouse-Lautrec','1864–1901'],['Paul Signac','1863–1935'],[null,'redon-flowers','Redon, Still Life with Flowers']];
+$('tiles').innerHTML=tiles.map(([n,i,a])=>n?`<div class="tile"><b>${n}</b><small>${i}</small></div>`:`<div class="tile" style="padding:0"><img src="img/${i}.jpg" alt="${a}" loading="lazy"></div>`).join('');
+
+/* the wall cards */
+$('cards').innerHTML=works.map((w,n)=>`<button class="card" data-n="${n}" aria-label="Open ${w.t}"><div class="ph"><img src="img/${w.i}.jpg" alt="${w.t} by ${w.a}" loading="lazy"><span class="tag">${w.c}</span></div><span class="when">${w.a}, ${w.d}</span><h3>${w.t}</h3></button>`).join('');
+addEventListener('claude:export',e=>e.detail.setRows('#cards',works.map(w=>({Title:w.t,Artist:w.a,Date:w.d,Medium:w.m,Movement:w.c,Palette:w.pal.join(' '),Source:'Art Institute of Chicago, public domain'}))));
+
+/* programs accordion */
+const progs=[
+ ['Exhibitions',['Four a year','Solo and group','Free entry'],'Each show is built from the studios outward: one resident artist leads, and the others hang alongside or invite a guest.'],
+ ['Residencies',['Six months','$1,500 stipend','Open call each March'],'Two of the six studios go to visiting painters each year. They get a key, a wall, materials and a show at the end.'],
+ ['Workshops',['Evenings and weekends','$35 a session','All materials included'],'Colour mixing, drawing from the model, relief printing and grinding your own paint, taught by the artists in their own studios.'],
+ ['First-time collecting',['One-to-one','No obligation','Payment plans'],'Thirty minutes with an artist to talk about what you like, what it costs and how to live with it. Works can be paid over ten months.'],
+ ['Commissions',['Portraits','Places','Public walls'],'Most residents take a few commissions a year. We help write the brief, agree a fee and keep you posted while it’s painted.']
+];
+$('acc').innerHTML=progs.map(([t,g,d],n)=>`<details${n===0?' open':''}><summary><span class="n">0${n+1}</span><span class="t">${t}</span><svg class="pm" width="20" height="20"><use href="#pl"/></svg></summary><div class="body"><div><div class="chipset">${g.map(x=>`<span>${x}</span>`).join('')}</div><p class="mut">${d}</p></div></div></details>`).join('');
+
+/* process */
+const flow=[['Studio visits','The curator spends a day in each studio, looking at everything, finished or not.',25],['Selection','Works are chosen and paired, and the wall plan is drawn to scale.',50],['Install','Walls painted, frames checked, every picture hung and lit by hand.',75],['Opening','Doors open, the artists talk, and the wall belongs to visitors.',100]];
+$('flow').innerHTML=flow.map(([t,d,p])=>`<div><h3>${t}</h3><p>${d}</p><div class="prog">${p}%<i><b style="width:${p}%"></b></i></div></div>`).join('');
+
+/* colour study */
+let sn=0;
+const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+const drawStudy=()=>{const w=works[sn];$('stImg').src=`img/${w.i}.jpg`;$('stImg').alt=`${w.t} by ${w.a}`;$('stCap').textContent=`${w.a} · ${w.t} · ${w.d}`;
+ $('bars').innerHTML=w.pal.map(c=>`<button class="bar" data-h="${c}" style="background:${c};color:${lum(c)>.55?'#0a0a0a':'#fff'}"><span>${c.toUpperCase()}</span><span>Copy</span></button>`).join('');
+ $('thumbs').innerHTML=works.map((x,n)=>`<button data-n="${n}" aria-pressed="${n===sn}" aria-label="${x.t}"><img src="img/${x.i}.jpg" alt="" loading="lazy"></button>`).join('')};
+$('thumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sn=+b.dataset.n;drawStudy()});
+$('bars').addEventListener('click',async e=>{const b=e.target.closest('.bar');if(!b)return;const h=b.dataset.h.toUpperCase();try{await navigator.clipboard.writeText(h);$('copied').textContent=`Copied ${h}`}catch(err){$('copied').textContent=`${h}, select and copy it from here`}});
+drawStudy();
+
+/* plans */
+const tick='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+const plans=[
+ {n:'Friend',tag:'Most members',a:'$8',d:'For regulars who want to see shows first.',f:['Preview evening before every opening','10% off workshops','The printed journal, four times a year','Bring a guest to previews'],b:'Join as a friend'},
+ {n:'Patron',tag:'Limited to 60',a:'$40',d:'For people who want to live with the work.',f:['Everything in Friend','One signed print from the residents each year','Dinner in the studios twice a year','First look at new works before they’re priced publicly','Free first-time collecting session'],b:'Join as a patron'}
+];
+$('plans').innerHTML=plans.map(p=>`<div class="plan"><div class="top"><h3>${p.n}</h3><span>${p.tag}</span></div><p class="mut" style="font-size:14px">${p.d}</p><div class="amt">${p.a} <small>/ month</small></div><a class="pill" href="#visit">${p.b} ${ne}</a><ul>${p.f.map(x=>`<li>${tick}<span>${x}</span></li>`).join('')}</ul></div>`).join('');
+
+/* faq */
+const faq=[
+ ['Is entry really free?','Yes, the gallery and the open studios are free every day we’re open. Workshops and some talks are ticketed.'],
+ ['Are the paintings on the wall originals?','The wall shows large reproductions of public-domain masterpieces from the Art Institute of Chicago, printed for study. The resident artists’ own work is original and for sale.'],
+ ['Can I visit the studios while artists work?','Studio doors are open Thursday to Sunday afternoons. A closed door means the artist needs quiet; knock on an open one.'],
+ ['Do you offer payment plans?','Yes. Any resident’s work can be paid in equal parts over up to ten months, interest free, and you take it home after the last payment.'],
+ ['How do I apply for a residency?','The open call runs every March. You’ll need ten images of recent work and a short note on what you’d make here.'],
+ ['Is the building accessible?','The gallery and four of the six studios are step-free from the yard entrance. There’s an accessible restroom on the ground floor.']
+];
+$('faq').innerHTML=faq.map(([q,a],n)=>`<details${n===0?' open':''}><summary>${q}<svg width="20" height="20"><use href="#pl"/></svg></summary><p>${a}</p></details>`).join('');
+
+/* journal */
+const posts=[['What Kandinsky’s Murnau summers teach about loud colour','6 min read','murnau','Vasily Kandinsky, Houses at Murnau'],['Dot by dot: copying Signac for an afternoon','9 min read','andelys','Paul Signac, Les Andelys, Côte d’Aval'],['Why Franz Marc painted the world in blue and red','5 min read','bewitched-mill','Franz Marc, The Bewitched Mill']];
+$('posts').innerHTML=posts.map(([t,r,i,alt])=>`<a class="post" href="#journal"><div class="ph"><img src="img/${i}.jpg" alt="${alt}" loading="lazy"></div><small>${r}</small><h3>${t}</h3><span class="lnk">Read article ${ne}</span></a>`).join('');
+
+/* hours, today highlighted */
+const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const hrs={0:'11 am–5 pm',1:'Closed',2:'Closed',3:'11 am–7 pm',4:'11 am–9 pm',5:'11 am–7 pm',6:'10 am–7 pm'};
+const today=new Date().getDay();
+$('hours').innerHTML=[1,2,3,4,5,6,0].map(d=>`<div class="${d===today?'today':''}"><b>${days[d]}${d===today?' · Today':''}</b><span>${hrs[d]}</span></div>`).join('');
+
+/* footer: recent paintings */
+$('recent').innerHTML=[3,0,2].map(n=>`<button data-n="${n}"><img src="img/${works[n].i}.jpg" alt=""><span class="nm">${works[n].t}</span><span class="go">View painting <svg width="12" height="12"><use href="#ar"/></svg></span></button>`).join('');
+
+/* subscribe: this sample site has nowhere to send it */
+$('subForm').addEventListener('submit',e=>{e.preventDefault();$('subMsg').textContent='Thanks. This is a sample site, so nothing was sent.';e.target.reset()});
+
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
